@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel行情运营简讯看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 16px;
+            background: #f7f8fa;
+        }
+        h1 {
+            text-align: center;
+            color: #222;
+            font-size: 22px;
+            margin-bottom: 24px;
+        }
+        .block-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        th {
+            background: #eef3fa;
+            font-weight: bold;
+        }
+        .loading-row td {
+            color: #666;
+            background: #f5f7fa;
+        }
+        .memo-row td {
+            background: #fffbe8;
+            text-align: left;
+        }
+        .status-done { color: #009944; }
+        .status-ing { color: #0066cc; }
+        .status-wait { color: #ff8800; }
+        .status-pause { color: #999; }
+    </style>
+</head>
+<body>
+    <h1>=MARKETBRIEF(AUTO) 自动刷新行情运营看板 | excelstock_brief_20260623.xlsx</h1>
+
+    <!-- 区块1：大盘实时行情面板 -->
+    <div class="block-card">
+        <h3>自动刷新行情窗口</h3>
+        <table id="stockTable">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>A 市场指标</th>
+                    <th>B 当前价格</th>
+                    <th>C 涨跌幅</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="loading-row"><td colspan="4">数据加载中...</td></tr>
+                <tr class="loading-row"><td colspan="4">数据加载中...</td></tr>
+                <tr class="loading-row"><td colspan="4">数据加载中...</td></tr>
+                <tr class="loading-row"><td colspan="4">数据加载中...</td></tr>
+                <tr class="loading-row"><td colspan="4">数据加载中...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 区块2：财经新闻头条面板 -->
+    <div class="block-card">
+        <h3>实时财经头条</h3>
+        <table id="newsTable">
+            <thead>
+                <tr>
+                    <th>A 时间</th>
+                    <th>B 新闻头条</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="loading-row"><td colspan="2">新闻加载中 0秒</td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 区块3：月度运营审核总表（核心业务表） -->
+    <div class="block-card">
+        <table>
+            <tr>
+                <th colspan="8">月度运营审核表</th>
+            </tr>
+            <tr>
+                <td>基准月份</td>
+                <td>2026-06</td>
+                <td>部门</td>
+                <td>运营支持部</td>
+                <td>填报人</td>
+                <td>金敏秀</td>
+                <td>状态</td>
+                <td>审核中</td>
+            </tr>
+        </table>
+        <table id="taskTable">
+            <thead>
+                <tr>
+                    <th>事项</th>
+                    <th>负责部门</th>
+                    <th>进度状态</th>
+                    <th>完成进度</th>
+                    <th>计划日期</th>
+                    <th>核对事项</th>
+                    <th>下一步行动</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>周度运营报告</td>
+                    <td>战略企划</td>
+                    <td class="status-ing">进行中</td>
+                    <td>82%</td>
+                    <td>6/3</td>
+                    <td>数据验算</td>
+                    <td>压缩为1页摘要</td>
+                    <td>重新核对KPI标准</td>
+                </tr>
+                <tr>
+                    <td>广告提案资料</td>
+                    <td>市场部</td>
+                    <td class="status-ing">进行中</td>
+                    <td>74%</td>
+                    <td>6/4</td>
+                    <td>更新单价表</td>
+                    <td>替换案例配图</td>
+                    <td>对外分享前核对文案</td>
+                </tr>
+                <tr>
+                    <td>客户咨询汇总</td>
+                    <td>运营组</td>
+                    <td class="status-wait">待启动</td>
+                    <td>56%</td>
+                    <td>6/5</td>
+                    <td>合并重复问题</td>
+                    <td>审核回复初稿</td>
+                    <td>优先处理高优先级问题</td>
+                </tr>
+                <tr>
+                    <td>结算资料核对</td>
+                    <td>财务部</td>
+                    <td class="status-ing">进行中</td>
+                    <td>68%</td>
+                    <td>6/5</td>
+                    <td>核查缺失凭证</td>
+                    <td>核对各合作方总额</td>
+                    <td>仅复核会计科目</td>
+                </tr>
+                <tr>
+                    <td>政策文案审核</td>
+                    <td>法务部</td>
+                    <td class="status-ing">核对中</td>
+                    <td>90%</td>
+                    <td>6/2</td>
+                    <td>调整表述尺度</td>
+                    <td>提交最终审批</td>
+                    <td>敏感表述已全部删除</td>
+                </tr>
+                <tr>
+                    <td>质量检查清单</td>
+                    <td>开发组</td>
+                    <td class="status-ing">进行中</td>
+                    <td>70%</td>
+                    <td>6/4</td>
+                    <td>截取页面截图</td>
+                    <td>移动端适配校验</td>
+                    <td>需多浏览器兼容测试</td>
+                </tr>
+                <tr>
+                    <td>会议纪要整理</td>
+                    <td>项目管理</td>
+                    <td class="status-done">已完成</td>
+                    <td>100%</td>
+                    <td>6/1</td>
+                    <td>参会人传阅</td>
+                    <td>分配待办事项</td>
+                    <td>纳入下次会议议题</td>
+                </tr>
+                <tr>
+                    <td>下周日程规划</td>
+                    <td>行政部</td>
+                    <td class="status-ing">进行中</td>
+                    <td>63%</td>
+                    <td>6/7</td>
+                    <td>预约会议室</td>
+                    <td>协调日程冲突</td>
+                    <td>等待高管日程确认</td>
+                </tr>
+                <tr>
+                    <td>对外分享版本</td>
+                    <td>设计组</td>
+                    <td class="status-pause">暂缓</td>
+                    <td>48%</td>
+                    <td>6/6</td>
+                    <td>整理封面与目录</td>
+                    <td>对比两套设计稿</td>
+                    <td>正在收集内部意见</td>
+                </tr>
+                <tr>
+                    <td>风险清单</td>
+                    <td>运营组</td>
+                    <td class="status-ing">核对中</td>
+                    <td>85%</td>
+                    <td>6/3</td>
+                    <td>按影响程度分类</td>
+                    <td>对接负责人确认</td>
+                    <td>前3项风险单独上报</td>
+                </tr>
+                <tr>
+                    <td>月末归档文件</td>
+                    <td>管理组</td>
+                    <td class="status-ing">进行中</td>
+                    <td>59%</td>
+                    <td>6/10</td>
+                    <td>统一文件夹命名</td>
+                    <td>迁移过期文件</td>
+                    <td>需要梳理文件权限</td>
+                </tr>
+                <tr>
+                    <td>自动化巡检</td>
+                    <td>开发组</td>
+                    <td class="status-ing">进行中</td>
+                    <td>76%</td>
+                    <td>6/6</td>
+                    <td>查看失败日志</td>
+                    <td>整理告警触发条件</td>
+                    <td>核查2条误报案例</td>
+                </tr>
+                <tr>
+                    <td>培训材料</td>
+                    <td>企划部</td>
+                    <td class="status-wait">待启动</td>
+                    <td>34%</td>
+                    <td>6/12</td>
+                    <td>确定目录</td>
+                    <td>制作示范幻灯片</td>
+                    <td>补充案例描述</td>
+                </tr>
+                <tr class="memo-row">
+                    <td colspan="8">备注：对外分享前务必复核数据、负责人姓名、对外公开文案</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+<script>
+// 模拟Excel自动加载、定时刷新逻辑
+function mockLoadExcelData() {
+    // 模拟行情数据渲染
+    const stockTbody = document.querySelector("#stockTable tbody");
+    stockTbody.innerHTML = `
+        <tr><td>2</td><td>上证指数</td><td>3128.65</td><td>+0.72%</td></tr>
+        <tr><td>3</td><td>深证成指</td><td>10156.32</td><td>-0.18%</td></tr>
+        <tr><td>4</td><td>创业板指</td><td>2042.17</td><td>+1.05%</td></tr>
+        <tr><td>5</td><td>沪深300</td><td>3869.41</td><td>+0.43%</td></tr>
+        <tr><td>6</td><td>科创50</td><td>926.88</td><td>-0.31%</td></tr>
+    `;
+    // 模拟新闻数据渲染
+    const newsTbody = document.querySelector("#newsTable tbody");
+    newsTbody.innerHTML = `
+        <tr><td>09:30</td><td>A股早盘高开，科技板块领涨</td></tr>
+        <tr><td>10:15</td><td>多家上市公司发布半年度业绩预告</td></tr>
+        <tr><td>10:48</td><td>央行释放流动性利好市场预期</td></tr>
+        <tr><td>11:20</td><td>新能源赛道资金持续流入</td></tr>
+        <tr><td>13:35</td><td>消费板块回暖，白酒家电走强</td></tr>
+        <tr><td>14:10</td><td>北向资金半日净流入超30亿</td></tr>
+        <tr><td>14:50</td><td>收盘前市场震荡整理</td></tr>
+        <tr><td>15:00</td><td>今日大盘收盘数据汇总</td></tr>
+    `;
+}
+// 页面加载3秒后模拟读取Excel数据
+setTimeout(mockLoadExcelData, 3000);
+// 每60秒自动刷新一次行情新闻
+setInterval(mockLoadExcelData, 60000);
+</script>
+</body>
+</html>
