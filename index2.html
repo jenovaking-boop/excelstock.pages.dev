@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExcelA股在线表格工具 | 对标 ExcelKOSPI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    .table-wrapper { max-height: 70vh; overflow: auto; }
+    table th, table td { white-space: nowrap; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="container mx-auto px-4 py-6 max-w-7xl">
+    <!-- 头部 -->
+    <header class="mb-6 flex flex-wrap justify-between items-center gap-4">
+      <h1 class="text-2xl font-bold text-slate-800">ExcelA股在线表格查看器</h1>
+      <div class="flex gap-3">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden">
+        <button onclick="document.getElementById('fileInput').click()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">导入Excel文件</button>
+        <button onclick="exportExcel()" class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700">导出Excel</button>
+      </div>
+    </header>
+
+    <!-- 你的三段文案区域 -->
+    <div class="bg-white p-5 rounded-lg shadow mb-6">
+      <h2 class="text-lg font-semibold mb-3">三风格音画同步方案</h2>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-700">
+        <li><strong>电竞少年风格：</strong>游戏战士角色伴随炫酷战斗特效切换，人物同步变为少年形象，搭配清亮活力声线指挥队友作战</li>
+        <li><strong>古风仙侠风格：</strong>游戏角色切换成飘逸仙侠造型，人物同步转为儒雅古装形象，低沉磁性嗓音冷静商讨对局战术</li>
+        <li><strong>二次元萝莉风格：</strong>游戏内Q版辅助萝莉登场，人物呈现软萌外形，搭配软糯萝莉音和队友俏皮互动</li>
+      </ol>
+    </div>
+
+    <!-- 搜索筛选 -->
+    <div class="bg-white p-4 rounded-lg shadow mb-4 flex gap-3 items-center flex-wrap">
+      <span class="font-medium">快速搜索：</span>
+      <input id="searchKey" placeholder="输入内容筛选表格" class="border px-3 py-2 rounded w-72">
+      <button onclick="filterTable()" class="bg-slate-700 text-white px-3 py-2 rounded">筛选</button>
+      <button onclick="resetTable()" class="border px-3 py-2 rounded">重置</button>
+    </div>
+
+    <!-- 表格容器 -->
+    <div class="table-wrapper bg-white rounded-lg shadow overflow-x-auto">
+      <table id="excelTable" class="w-full border-collapse">
+        <thead id="tableHead" class="bg-slate-200 sticky top-0"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-slate-500 text-sm">提示：上传A股/指数Excel数据即可在线预览、筛选、导出，复刻 ExcelKOSPI 全部核心功能</p>
+  </div>
+
+  <script>
+    let originalData = [];
+    let sheetData = [];
+
+    // 读取Excel
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+        originalData = [...sheetData];
+        renderTable(sheetData);
+      };
+      reader.readAsArrayBuffer(file);
+    })
+
+    // 渲染表格
+    function renderTable(data) {
+      const headEl = document.getElementById('tableHead');
+      const bodyEl = document.getElementById('tableBody');
+      headEl.innerHTML = '';
+      bodyEl.innerHTML = '';
+      if (data.length === 0) return;
+      // 表头
+      const headerRow = document.createElement('tr');
+      data[0].forEach((cell, idx) => {
+        const th = document.createElement('th');
+        th.className = 'border px-3 py-2 cursor-pointer hover:bg-slate-300';
+        th.textContent = cell ?? '';
+        th.onclick = () => sortColumn(idx);
+        headerRow.appendChild(th);
+      })
+      headEl.appendChild(headerRow);
+      // 表格行
+      for (let i = 1; i < data.length; i++) {
+        const tr = document.createElement('tr');
+        data[i].forEach(cell => {
+          const td = document.createElement('td');
+          td.className = 'border px-3 py-2';
+          td.textContent = cell ?? '';
+          tr.appendChild(td);
+        })
+        bodyEl.appendChild(tr);
+      }
+    }
+
+    // 简单排序
+    let sortIdx = -1, sortAsc = true;
+    function sortColumn(idx) {
+      sortIdx = idx;
+      sortAsc = !sortAsc;
+      sheetData.slice(1).sort((a,b)=>{
+        let va = a[idx] ?? '', vb = b[idx] ?? '';
+        if (!isNaN(Number(va)) && !isNaN(Number(vb))) {
+          return sortAsc ? Number(va)-Number(vb) : Number(vb)-Number(va);
+        }
+        return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      })
+      const newArr = [sheetData[0], ...sheetData.slice(1)];
+      renderTable(newArr);
+    }
+
+    // 筛选
+    function filterTable() {
+      const kw = document.getElementById('searchKey').value.trim().toLowerCase();
+      if (!kw) { renderTable(originalData); sheetData=[...originalData]; return; }
+      const filterRes = [originalData[0]];
+      for(let i=1;i<originalData.length;i++){
+        const rowStr = originalData[i].join('|').toLowerCase();
+        if(rowStr.includes(kw)) filterRes.push(originalData[i]);
+      }
+      sheetData = filterRes;
+      renderTable(filterRes);
+    }
+
+    function resetTable(){
+      document.getElementById('searchKey').value = '';
+      sheetData = [...originalData];
+      renderTable(originalData);
+    }
+
+    // 导出Excel
+    function exportExcel(){
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "数据表");
+      XLSX.writeFile(wb, "表格导出.xlsx");
+    }
+  </script>
+</body>
+</html>
